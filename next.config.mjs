@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const dashboardUrl = (
   process.env.NEXT_PUBLIC_DASHBOARD_URL
-  || (process.env.NODE_ENV === 'development' ? 'http://localhost:97' : 'https://dashboard.zaxcode.com')
+  || (process.env.NODE_ENV === 'development' ? 'http://localhost:97' : 'https://api.zaxcode.com')
 ).replace(/\/$/, '');
 
 const nextConfig = {

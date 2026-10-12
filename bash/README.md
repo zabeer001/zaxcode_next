@@ -21,6 +21,10 @@ The VPS project directory must contain a production `.env` with non-local values
 
 `REVALIDATION_SECRET` must match the value configured in the Laravel application.
 
+For Zaxcode production, use `https://zaxcode.com` for `NEXT_PUBLIC_SITE_URL`
+and `https://api.zaxcode.com` for both `NEXT_PUBLIC_DASHBOARD_URL` and
+`LARAVEL_API_BASE_URL`.
+
 ## Commands
 
 Create a local commit:
