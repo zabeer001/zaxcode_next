@@ -1,3 +1,6 @@
+import { applySeoOverride } from './seoPolicy.js';
+import { getSeoManifest } from './seoData';
+
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://zaxcode.com').replace(/\/$/, '');
 
 export const siteName = 'Zaxcode';
@@ -34,4 +37,13 @@ export function pageMetadata({ title, description, path, type = 'website' }) {
 
 export function serializeJsonLd(data) {
   return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+// CMS overrides are resolved on the server so crawlers receive them in HTML.
+export async function managedMetadata(defaults) {
+  const metadata = defaults.alternates ? defaults : pageMetadata(defaults);
+  const path = defaults.path || metadata.alternates.canonical;
+  const { pages } = await getSeoManifest();
+  const override = pages.find((page) => page.path === path);
+  return applySeoOverride(metadata, override, path, defaultSocialImage);
 }

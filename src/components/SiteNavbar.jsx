@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 const navItems = [
   ["Services", "/#services"],
-  ["Work", "/#systems"],
+  ["Work", "/case-studies"],
   ["About", "/#about"],
   ["Process", "/#process"],
   ["FAQ", "/#faq"],

@@ -23,3 +23,9 @@ test('rejects an incomplete payload', () => {
 test('rejects malformed XML', () => {
   assert.throws(() => parseBlogListXml('<blogs><blog></blogs>'), /malformed XML/);
 });
+
+
+test('preserves editorial image alt text from the feed', () => {
+  const [blog] = parseBlogListXml(`<blogs>${item.replace('</blog>', '<featured_image_alt>An ERP inventory screen</featured_image_alt></blog>')}</blogs>`);
+  assert.equal(blog.featuredImageAlt, 'An ERP inventory screen');
+});
