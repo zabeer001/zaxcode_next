@@ -47,3 +47,6 @@ must be clean, including untracked source files. Existing production Compose
 overrides are retained, including the shared backend Docker network and local
 port binding. The built image must contain the production public URLs and its
 container must become healthy before the workflow reports success.
+
+Production images are built on GitHub runners, transferred over SSH, and loaded
+on the VPS. No Node dependency installation or frontend build runs on the VPS.

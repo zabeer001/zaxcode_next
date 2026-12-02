@@ -14,9 +14,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  tests:
+  build-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -25,9 +25,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Build production image on GitHub runner
+        run: |
+          docker build \
+            --build-arg NEXT_PUBLIC_SITE_URL=https://zaxcode.com \
+            --build-arg NEXT_PUBLIC_DASHBOARD_URL=https://api.zaxcode.com \
+            --build-arg LARAVEL_API_BASE_URL=https://api.zaxcode.com \
+            --build-arg AI_BRAND=zaxcode \
+            --tag "zaxcode-next:${{ github.sha }}" .
+          docker save "zaxcode-next:${{ github.sha }}" | gzip > zaxcode-next.tar.gz
+      - name: Upload production image
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-image
+          path: zaxcode-next.tar.gz
+          compression-level: 0
+          retention-days: 1
 
   build-and-deploy:
-    needs: tests
+    needs: build-and-test
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -35,7 +51,12 @@ jobs:
       - name: Install SSH password client
         run: sudo apt-get update && sudo apt-get install -y sshpass
 
-      - name: Build and deploy on production VPS
+      - name: Download production image
+        uses: actions/download-artifact@v4
+        with:
+          name: production-image
+
+      - name: Deploy production image to VPS
         env:
           VPS_ROOT_ACCESS: ${{ secrets.VPS_ROOT_ACCESS }}
           VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
@@ -51,6 +72,8 @@ jobs:
           SSH_TARGET="${VPS_ROOT_ACCESS#ssh }"
           export SSHPASS="$VPS_PASSWORD"
 
+          sshpass -e scp -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
+            zaxcode-next.tar.gz "$SSH_TARGET:/tmp/zaxcode-next-${DEPLOY_SHA}.tar.gz"
           sshpass -e ssh \
             -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=30 \
             "$SSH_TARGET" \
@@ -95,7 +118,9 @@ jobs:
             fi
           done
 
-          docker compose build zaxcode-web
+          docker load --input "/tmp/zaxcode-next-$3.tar.gz"
+          docker tag "zaxcode-next:$3" zaxcode-next:latest
+          rm -f "/tmp/zaxcode-next-$3.tar.gz"
 
           if ! docker run --rm \
             --entrypoint sh \
@@ -107,7 +132,7 @@ jobs:
             exit 1
           fi
 
-          docker compose up -d --force-recreate zaxcode-web
+          docker compose up -d --no-build --force-recreate zaxcode-web
 
           for attempt in $(seq 1 18); do
             STATUS="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$APP_CONTAINER")"
