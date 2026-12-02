@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import SchemaMarkup from '@/components/seo/SchemaMarkup';
 import Link from 'next/link';
 import { getBlogs } from '@/lib/blogs';
@@ -7,6 +8,7 @@ const pageDefaults = ({ title: 'Zaxcode Blog', description: 'Practical articles 
 export async function generateMetadata() { return managedMetadata(pageDefaults); }
 
 export default async function BlogIndexPage() {
+  await connection();
   const blogs = await getBlogs();
   return <div className="pb-24 pt-28"><SchemaMarkup path="/blog" />
     <section className="relative overflow-hidden rounded-[2rem] border border-base-300 bg-base-200/55 px-6 py-16 sm:px-10 lg:px-14 lg:py-24"><div className="absolute inset-0 wifix-panel-grid opacity-45" /><div className="relative max-w-4xl"><p className="text-sm font-bold uppercase tracking-[0.24em] text-base-content/50">Ideas & field notes</p><h1 className="mt-5 text-5xl font-bold leading-[1.05] sm:text-6xl lg:text-7xl">The Zaxcode Blog</h1><p className="mt-7 max-w-3xl text-lg leading-8 text-base-content/65">Practical thinking about useful software, dependable systems, and digital products built to grow.</p></div></section>
