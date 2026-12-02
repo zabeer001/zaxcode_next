@@ -2,6 +2,8 @@ import { Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import SiteFooter from '@/components/SiteFooter';
 import SiteNavbar from '@/components/SiteNavbar';
+import SupportChat from '@/components/SupportChat';
+import { supportBrand } from '@/lib/supportChat';
 import { defaultDescription, defaultSocialImage, siteName, siteUrl } from '@/lib/seo';
 
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' });
@@ -25,6 +27,7 @@ export default function RootLayout({ children }) {
       <SiteNavbar />
       <main className="relative mx-auto min-h-screen max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">{children}</main>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><SiteFooter /></div>
+      {supportBrand(process.env.LARAVEL_API_BASE_URL, process.env.AI_BRAND) && <SupportChat brand={supportBrand(process.env.LARAVEL_API_BASE_URL, process.env.AI_BRAND)} />}
     </body>
   </html>;
 }

@@ -8,6 +8,7 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:1007}
         NEXT_PUBLIC_DASHBOARD_URL: ${NEXT_PUBLIC_DASHBOARD_URL:-http://localhost:97}
         LARAVEL_API_BASE_URL: ${LARAVEL_API_BASE_URL:-http://host.docker.internal:97}
+        AI_BRAND: ${AI_BRAND:-zaxcode}
     image: zaxcode-next:latest
     container_name: zaxcode-next
     restart: unless-stopped
@@ -20,6 +21,9 @@ services:
       NEXT_PUBLIC_DASHBOARD_URL: ${NEXT_PUBLIC_DASHBOARD_URL:-http://localhost:97}
       LARAVEL_API_BASE_URL: ${LARAVEL_API_BASE_URL:-http://host.docker.internal:97}
       REVALIDATION_SECRET: ${REVALIDATION_SECRET:-}
+      AI_BRAND: ${AI_BRAND:-zaxcode}
+      CHAT_RELAY_SECRET: ${CHAT_RELAY_SECRET:-}
+      SEO_RELAY_SECRET: ${SEO_RELAY_SECRET:-}
 
 networks:
   default:
