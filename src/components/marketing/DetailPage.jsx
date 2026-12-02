@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import React from 'react';
 import { marketingIcons } from './marketingIcons';
-import { serializeJsonLd, siteUrl } from '@/lib/seo';
+import SchemaMarkup from '@/components/seo/SchemaMarkup';
+import { siteUrl } from '@/lib/seo';
 
 function DetailPage({ catalogType, eyebrow, item }) {
     const Icon = marketingIcons[item.slug];
@@ -32,7 +33,7 @@ function DetailPage({ catalogType, eyebrow, item }) {
 
     return (
         <div className="pb-24 pt-28">
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
+            <SchemaMarkup path={`/${catalogType}/${item.slug}`} fallback={schema} />
             <nav aria-label="Breadcrumb">
             <Link href={`/${catalogType}`} className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-base-content/60 transition hover:text-base-content">
                 <ArrowLeft aria-hidden="true" className="h-4 w-4" />

@@ -13,6 +13,8 @@ export async function POST(request) {
   if (!authorized(request)) return NextResponse.json({ message: 'Unauthorized.' }, { status: 401 });
   const { slug, previous_slug: previousSlug } = await request.json();
   revalidateTag('blogs', 'max');
+  revalidateTag('seo', { expire: 0 });
+  revalidatePath('/', 'layout');
   revalidatePath('/blog');
   revalidatePath('/sitemap.xml');
   for (const value of [slug, previousSlug].filter(Boolean)) { revalidateTag(`blog:${value}`, 'max'); revalidatePath(`/blog/${value}`); }

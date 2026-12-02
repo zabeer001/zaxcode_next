@@ -11,7 +11,7 @@ function optionalString(value) { return value === undefined || value === null ? 
 
 function normalizeBlog(value, includeContent = false) {
   if (!value || typeof value !== 'object') throw new Error('Invalid blog XML payload.');
-  const blog = { id: requireString(value.id, 'id'), slug: requireString(value.slug, 'slug'), title: requireString(value.title, 'title'), excerpt: requireString(value.excerpt, 'excerpt'), featuredImageUrl: optionalString(value.featured_image_url), seoTitle: optionalString(value.seo_title) || requireString(value.title, 'title'), seoDescription: optionalString(value.seo_description) || requireString(value.excerpt, 'excerpt'), publishedAt: requireString(value.published_at, 'published_at'), updatedAt: requireString(value.updated_at, 'updated_at'), author: optionalString(value.author) || 'Zaxcode' };
+  const blog = { id: requireString(value.id, 'id'), slug: requireString(value.slug, 'slug'), title: requireString(value.title, 'title'), excerpt: requireString(value.excerpt, 'excerpt'), featuredImageUrl: optionalString(value.featured_image_url), featuredImageAlt: optionalString(value.featured_image_alt), seoTitle: optionalString(value.seo_title) || requireString(value.title, 'title'), seoDescription: optionalString(value.seo_description) || requireString(value.excerpt, 'excerpt'), publishedAt: requireString(value.published_at, 'published_at'), updatedAt: requireString(value.updated_at, 'updated_at'), author: optionalString(value.author) || 'Zaxcode' };
   if (includeContent) blog.contentHtml = requireString(value.content_html, 'content_html');
   if (Number.isNaN(Date.parse(blog.publishedAt)) || Number.isNaN(Date.parse(blog.updatedAt))) throw new Error('Invalid blog XML: invalid date.');
   return blog;
