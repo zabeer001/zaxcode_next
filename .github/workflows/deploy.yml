@@ -14,7 +14,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
   build-and-deploy:
+    needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -28,18 +41,22 @@ jobs:
           VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
           VPS_PROJECT_DIR: ${{ secrets.VPS_PROJECT_DIR }}
           VPS_APP_CONTAINER: ${{ secrets.VPS_APP_CONTAINER }}
+          DEPLOY_SHA: ${{ github.sha }}
         run: |
           set -Eeuo pipefail
 
+          for key in VPS_ROOT_ACCESS VPS_PASSWORD VPS_PROJECT_DIR VPS_APP_CONTAINER; do
+            test -n "${!key}" || { echo "Missing GitHub Actions secret: $key" >&2; exit 1; }
+          done
           SSH_TARGET="${VPS_ROOT_ACCESS#ssh }"
           export SSHPASS="$VPS_PASSWORD"
 
           sshpass -e ssh \
-            -o StrictHostKeyChecking=accept-new \
+            -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=30 \
             "$SSH_TARGET" \
             bash -se -- \
             "$VPS_PROJECT_DIR" \
-            "$VPS_APP_CONTAINER" <<'REMOTE_SCRIPT'
+            "$VPS_APP_CONTAINER" "$DEPLOY_SHA" <<'REMOTE_SCRIPT'
           set -Eeuo pipefail
 
           PROJECT_DIR="$1"
@@ -49,13 +66,13 @@ jobs:
           git fetch origin main
           git checkout main
 
-          if ! git diff --quiet || ! git diff --cached --quiet; then
+          if [ -n "$(git status --porcelain)" ]; then
             echo "The VPS repository has uncommitted changes; deployment stopped." >&2
             git status --short >&2
             exit 1
           fi
 
-          git pull --ff-only origin main
+          git merge --ff-only "$3"
 
           if [ ! -f .env ]; then
             echo "Production .env is missing in $PROJECT_DIR" >&2

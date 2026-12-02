@@ -40,3 +40,10 @@ Push `main`, trigger GitHub Actions, and watch the deployment when GitHub CLI is
 ```
 
 Every push to `main` also triggers `.github/workflows/deploy.yml` automatically.
+
+The workflow runs the Node test suite before deployment, validates all required
+Actions secrets, and deploys the exact triggering commit. The VPS working tree
+must be clean, including untracked source files. Existing production Compose
+overrides are retained, including the shared backend Docker network and local
+port binding. The built image must contain the production public URLs and its
+container must become healthy before the workflow reports success.
