@@ -31,12 +31,13 @@ export async function generateMetadata() {
 
 export default async function RootLayout({ children }) {
   const { settings } = await getSeoManifest();
+  const chatBrand = supportBrand(process.env.LARAVEL_API_BASE_URL, process.env.AI_BRAND);
   return <html lang="en" className={spaceGrotesk.variable} suppressHydrationWarning>
     <body data-theme="zaxcode" className="overflow-x-hidden bg-base-100 text-base-content" suppressHydrationWarning>
       <Attribution /><Tracking settings={settings} /><SiteNavbar />
       <main className="relative mx-auto min-h-screen max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">{children}</main>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><SiteFooter /></div>
-      {supportBrand(process.env.LARAVEL_API_BASE_URL, process.env.AI_BRAND) && <SupportChat brand={supportBrand(process.env.LARAVEL_API_BASE_URL, process.env.AI_BRAND)} />}
+      {chatBrand && <SupportChat brand={chatBrand} />}
     </body>
   </html>;
 }
